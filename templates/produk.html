@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold tracking-tight text-stone-900">Produk</h1>
+  <a href="{{ url_for('produk_tambah') }}" class="inline-flex items-center min-h-[44px] px-4 rounded-lg bg-teal-700 hover:bg-teal-800 text-sm font-semibold text-white">Tambah Produk</a>
+</div>
+
+<section class="rounded-xl border border-stone-200 bg-white shadow-sm p-5 mb-6" aria-label="Filter Produk">
+  <form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5" method="get" action="{{ url_for('produk') }}">
+    <div class="lg:col-span-3">
+      <label for="filter-q" class="block text-xs font-semibold text-stone-700 mb-1">Cari Produk</label>
+      <input id="filter-q" name="q" value="{{ q }}" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm" placeholder="Kode, nama, merek, supplier">
+    </div>
+    <div class="lg:col-span-3">
+      <label for="filter-kategori" class="block text-xs font-semibold text-stone-700 mb-1">Kategori</label>
+      <select id="filter-kategori" name="kategori" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+        <option value="">Semua kategori</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if selected_category == c.id|string %}selected{% endif %}>{{ c.nama_kategori }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="lg:col-span-2">
+      <label for="filter-min" class="block text-xs font-semibold text-stone-700 mb-1">Harga Min (Rp)</label>
+      <input id="filter-min" name="harga_min" type="number" min="0" value="{{ harga_min }}" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm num" placeholder="0">
+    </div>
+    <div class="lg:col-span-2">
+      <label for="filter-max" class="block text-xs font-semibold text-stone-700 mb-1">Harga Maks (Rp)</label>
+      <input id="filter-max" name="harga_max" type="number" min="0" value="{{ harga_max }}" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm num" placeholder="100000">
+    </div>
+    <div class="lg:col-span-2">
+      <label for="filter-sort" class="block text-xs font-semibold text-stone-700 mb-1">Urutkan</label>
+      <select id="filter-sort" name="sort" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+        <option value="nama" {% if sort == 'nama' %}selected{% endif %}>Nama A-Z</option>
+        <option value="harga_asc" {% if sort == 'harga_asc' %}selected{% endif %}>Harga terendah</option>
+        <option value="harga_desc" {% if sort == 'harga_desc' %}selected{% endif %}>Harga tertinggi</option>
+        <option value="stok" {% if sort == 'stok' %}selected{% endif %}>Stok terendah</option>
+      </select>
+    </div>
+
+    <div class="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
+      <label class="inline-flex items-center gap-2 text-sm font-medium text-stone-700 min-h-[40px]" for="filter-stok-rendah">
+        <input id="filter-stok-rendah" type="checkbox" name="stok_rendah" value="1" class="w-4 h-4 accent-teal-700" {% if low %}checked{% endif %}>
+        Stok menipis (&le; 5)
+      </label>
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('produk') }}" class="inline-flex items-center min-h-[40px] px-4 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-sm font-semibold text-stone-700">Reset</a>
+        <button type="submit" class="inline-flex items-center min-h-[40px] px-4 rounded-lg bg-stone-900 hover:bg-stone-800 text-sm font-semibold text-white">Terapkan</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section class="rounded-xl border border-stone-200 bg-white shadow-sm" aria-label="Daftar Produk">
+  {% if products %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-stone-100/80 text-xs font-semibold text-stone-600 border-b border-stone-200">
+            <th class="py-3 px-5">Kode</th>
+            <th class="py-3 px-4">Nama Produk</th>
+            <th class="py-3 px-4">Merek / Supplier</th>
+            <th class="py-3 px-4">Kategori</th>
+            <th class="py-3 px-4 text-right">Harga</th>
+            <th class="py-3 px-4 text-right">Stok</th>
+            <th class="py-3 px-5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200 text-sm">
+          {% for p in products %}
+            <tr class="hover:bg-stone-50">
+              <td class="py-3 px-5 mono text-stone-700">{{ p.kode_produk }}</td>
+              <td class="py-3 px-4 font-semibold text-stone-900">{{ p.nama_produk }}</td>
+              <td class="py-3 px-4">
+                <div class="text-stone-800">{{ p.merek or '-' }}</div>
+                <div class="text-xs text-stone-500">{{ p.supplier or 'Tanpa supplier' }}</div>
+              </td>
+              <td class="py-3 px-4 text-stone-700">{{ p.nama_kategori }}</td>
+              <td class="py-3 px-4 text-right font-semibold text-stone-900 num">{{ p.harga|rupiah }}</td>
+              <td class="py-3 px-4 text-right">
+                {% if p.stok == 0 %}
+                  <span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-800 border border-red-200 num">0</span>
+                {% elif p.stok <= 5 %}
+                  <span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 num">{{ p.stok }}</span>
+                {% else %}
+                  <span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200 num">{{ p.stok }}</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-5 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <a href="{{ url_for('produk_edit', product_id=p.id) }}" class="inline-flex items-center min-h-[34px] px-3 rounded-md border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-800">Edit</a>
+                  <form method="post" action="{{ url_for('produk_hapus', product_id=p.id) }}" onsubmit="return confirm('Hapus produk {{ p.nama_produk }}?');">
+                    <button type="submit" class="btn-sm btn-danger">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-8 text-center text-sm text-stone-600">
+      <p class="mb-3">Tidak ada produk yang sesuai dengan filter.</p>
+      <a href="{{ url_for('produk') }}" class="inline-flex items-center min-h-[40px] px-4 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 font-semibold text-stone-800">Tampilkan Semua Produk</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

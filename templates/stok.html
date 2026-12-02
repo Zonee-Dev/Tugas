@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold tracking-tight text-stone-900">Mutasi Stok</h1>
+</div>
+
+<!-- Ringkasan & Form Catat Mutasi -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+  <section class="lg:col-span-5 rounded-xl border border-stone-200 bg-white shadow-sm p-5" aria-labelledby="restok-heading">
+    <h2 id="restok-heading" class="text-base font-semibold text-stone-900 mb-4">Catat Stok Masuk / Keluar</h2>
+    <form method="post" action="{{ url_for('stok_tambah') }}" class="space-y-3.5">
+      <div>
+        <label for="stok-produk" class="block text-xs font-semibold text-stone-700 mb-1">Produk</label>
+        <select id="stok-produk" name="produk_id" required class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900">
+          <option value="">Pilih produk</option>
+          {% for p in products %}
+            <option value="{{ p.id }}">{{ p.kode_produk }} - {{ p.nama_produk }} (stok: {{ p.stok }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="stok-jenis" class="block text-xs font-semibold text-stone-700 mb-1">Jenis Mutasi</label>
+          <select id="stok-jenis" name="jenis" required class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900">
+            <option value="MASUK">Stok Masuk (Restok)</option>
+            <option value="KELUAR">Stok Keluar (Koreksi)</option>
+          </select>
+        </div>
+        <div>
+          <label for="stok-jumlah" class="block text-xs font-semibold text-stone-700 mb-1">Jumlah Unit</label>
+          <input id="stok-jumlah" name="jumlah" type="number" min="1" required class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900 num" placeholder="10">
+        </div>
+      </div>
+      <div>
+        <label for="stok-ket" class="block text-xs font-semibold text-stone-700 mb-1">Keterangan</label>
+        <input id="stok-ket" name="keterangan" class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900" placeholder="Contoh: Pengiriman dari supplier">
+      </div>
+      <button type="submit" class="w-full min-h-[44px] px-4 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">Simpan Mutasi</button>
+    </form>
+  </section>
+
+  <section class="lg:col-span-7 flex flex-col gap-5">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-5">
+        <span class="text-xs font-semibold text-emerald-900">Total Unit Masuk</span>
+        <span class="block mt-2 text-2xl font-bold text-emerald-900 num">+{{ summary.total_masuk }}</span>
+      </div>
+      <div class="rounded-xl border border-red-200 bg-red-50/70 p-5">
+        <span class="text-xs font-semibold text-red-900">Total Unit Keluar</span>
+        <span class="block mt-2 text-2xl font-bold text-red-900 num">{% if summary.total_keluar > 0 %}-{% endif %}{{ summary.total_keluar }}</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-stone-200 bg-white shadow-sm p-5">
+      <h2 class="text-base font-semibold text-stone-900 mb-3">Filter Riwayat Mutasi</h2>
+      <form method="get" action="{{ url_for('stok_laporan') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label for="f-jenis" class="block text-xs font-semibold text-stone-700 mb-1">Jenis</label>
+          <select id="f-jenis" name="jenis" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+            <option value="">Semua</option>
+            <option value="MASUK" {% if jenis == 'MASUK' %}selected{% endif %}>Stok Masuk</option>
+            <option value="KELUAR" {% if jenis == 'KELUAR' %}selected{% endif %}>Stok Keluar</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-produk" class="block text-xs font-semibold text-stone-700 mb-1">Produk</label>
+          <select id="f-produk" name="produk_id" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+            <option value="">Semua produk</option>
+            {% for p in products %}
+              <option value="{{ p.id }}" {% if selected_produk == p.id|string %}selected{% endif %}>{{ p.nama_produk }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="f-mulai" class="block text-xs font-semibold text-stone-700 mb-1">Dari Tanggal</label>
+          <input id="f-mulai" type="date" name="mulai" value="{{ start }}" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 min-h-[42px] px-3 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold">Filter</button>
+          <a href="{{ url_for('stok_laporan') }}" class="inline-flex items-center justify-center min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-sm font-semibold text-stone-700">Reset</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- Tabel Riwayat Mutasi -->
+<section class="rounded-xl border border-stone-200 bg-white shadow-sm" aria-label="Tabel Mutasi Stok">
+  {% if logs %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-stone-100/80 text-xs font-semibold text-stone-600 border-b border-stone-200">
+            <th class="py-3 px-5">Waktu</th>
+            <th class="py-3 px-4">Produk</th>
+            <th class="py-3 px-4">Jenis</th>
+            <th class="py-3 px-4 text-right">Jumlah</th>
+            <th class="py-3 px-4 text-right">Stok Awal</th>
+            <th class="py-3 px-4 text-right">Stok Akhir</th>
+            <th class="py-3 px-5">Keterangan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200 text-sm">
+          {% for r in logs %}
+            <tr class="hover:bg-stone-50">
+              <td class="py-3 px-5 text-xs text-stone-600 whitespace-nowrap">{{ r.created_at }}</td>
+              <td class="py-3 px-4">
+                <div class="font-semibold text-stone-900">{{ r.nama_produk }}</div>
+                <div class="text-xs text-stone-500 mono">{{ r.kode_produk }}</div>
+              </td>
+              <td class="py-3 px-4">
+                {% if r.jenis == 'MASUK' %}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">MASUK</span>
+                {% else %}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-800 border border-red-200">KELUAR</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-right font-semibold num {% if r.jenis == 'MASUK' %}text-emerald-800{% else %}text-red-800{% endif %}">
+                {% if r.jenis == 'MASUK' %}+{% else %}-{% endif %}{{ r.jumlah }}
+              </td>
+              <td class="py-3 px-4 text-right text-stone-600 num">{{ r.stok_sebelum }}</td>
+              <td class="py-3 px-4 text-right font-semibold text-stone-900 num">{{ r.stok_sesudah }}</td>
+              <td class="py-3 px-5 text-stone-700">{{ r.keterangan }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-8 text-center text-sm text-stone-600">Belum ada riwayat mutasi stok tercatat.</div>
+  {% endif %}
+</section>
+{% endblock %}

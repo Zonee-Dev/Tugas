@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold tracking-tight text-stone-900">Pengaturan Toko</h1>
+</div>
+
+<section class="max-w-2xl rounded-xl border border-stone-200 bg-white shadow-sm p-6">
+  <form method="post">
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+      <div class="sm:col-span-12">
+        <label for="nama_toko" class="block text-xs font-semibold text-stone-700 mb-1.5">Nama Toko</label>
+        <input id="nama_toko" name="nama_toko" class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm" required value="{{ profile.nama_toko }}">
+      </div>
+      <div class="sm:col-span-12">
+        <label for="alamat" class="block text-xs font-semibold text-stone-700 mb-1.5">Alamat Toko</label>
+        <input id="alamat" name="alamat" class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm" value="{{ profile.alamat }}">
+      </div>
+      <div class="sm:col-span-6">
+        <label for="telepon" class="block text-xs font-semibold text-stone-700 mb-1.5">Nomor Telepon</label>
+        <input id="telepon" name="telepon" class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm" value="{{ profile.telepon }}">
+      </div>
+      <div class="sm:col-span-12">
+        <label for="catatan_struk" class="block text-xs font-semibold text-stone-700 mb-1.5">Catatan Kaki Struk</label>
+        <textarea id="catatan_struk" name="catatan_struk" rows="3" class="w-full p-3 rounded-lg border border-stone-300 bg-white text-sm resize-y">{{ profile.catatan_struk }}</textarea>
+      </div>
+    </div>
+    <div class="mt-6">
+      <button type="submit" class="inline-flex items-center min-h-[44px] px-5 rounded-lg bg-teal-700 hover:bg-teal-800 text-sm font-semibold text-white">Simpan Pengaturan</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

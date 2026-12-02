@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex items-center justify-between gap-4 mb-5">
+  <h1 class="text-2xl font-bold tracking-tight text-stone-900">Kasir</h1>
+</div>
+
+<form method="post" action="{{ url_for('checkout') }}" id="checkout-form">
+  <input type="hidden" name="items" id="cart-data">
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Katalog Produk -->
+    <section class="lg:col-span-7 rounded-xl border border-stone-200 bg-white shadow-sm" aria-labelledby="catalog-heading">
+      <div class="px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="catalog-heading" class="text-base font-semibold text-stone-900">Katalog Produk</h2>
+        <div class="w-full sm:w-64">
+          <label for="kasir-search" class="sr-only">Cari produk di kasir</label>
+          <input id="kasir-search" type="search" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900 placeholder:text-stone-500" placeholder="Cari produk... (tekan /)">
+        </div>
+      </div>
+
+      <div class="p-5">
+        {% if products %}
+          <div class="flex flex-wrap gap-1.5 mb-4" role="group" aria-label="Filter kategori produk">
+            <button type="button" class="filter-pill is-active min-h-[36px] px-3 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100" data-category="ALL">Semua</button>
+            {% for c in categories %}
+              <button type="button" class="filter-pill min-h-[36px] px-3 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100" data-category="{{ c.nama_kategori }}">{{ c.nama_kategori }}</button>
+            {% endfor %}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {% for p in products %}
+              <div class="product-choice-wrap">
+                <button
+                  type="button"
+                  class="product-choice w-full min-h-[84px] p-3.5 rounded-lg border border-stone-300 bg-white hover:border-teal-700 hover:bg-teal-50/50 text-left flex flex-col justify-between gap-1.5 transition-colors"
+                  data-id="{{ p.id }}"
+                  data-name="{{ p.nama_produk }}"
+                  data-price="{{ p.harga }}"
+                  data-stock="{{ p.stok }}"
+                  data-category="{{ p.nama_kategori }}"
+                  data-search="{{ p.kode_produk }} {{ p.nama_produk }} {{ p.merek }} {{ p.nama_kategori }}"
+                >
+                  <div class="flex items-start justify-between gap-2 w-full">
+                    <span class="font-semibold text-sm text-stone-900">{{ p.nama_produk }}</span>
+                    <span class="cart-qty-badge inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-teal-100 text-teal-900 border border-teal-300 num" hidden>0x</span>
+                  </div>
+                  <span class="text-xs text-stone-600 num">{{ p.harga|rupiah }} &middot; stok {{ p.stok }}</span>
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="p-8 text-center text-sm text-stone-600">
+            <p class="mb-3">Belum ada produk dengan stok tersedia.</p>
+            <a class="inline-flex items-center min-h-[44px] px-4 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800" href="{{ url_for('produk_tambah') }}">Tambah Produk</a>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Keranjang & Pembayaran Sticky -->
+    <section class="lg:col-span-5 lg:sticky lg:top-20 rounded-xl border border-stone-200 bg-white shadow-sm" aria-labelledby="cart-heading">
+      <div class="px-5 py-4 border-b border-stone-200">
+        <h2 id="cart-heading" class="text-base font-semibold text-stone-900">Keranjang</h2>
+      </div>
+      <div class="p-5">
+        <div id="cart-items" aria-live="polite" class="min-h-[64px]">
+          <p class="text-sm text-stone-600">Keranjang masih kosong. Pilih produk di sebelah kiri.</p>
+        </div>
+
+        <div class="border-y border-stone-200 py-4 my-4 space-y-3">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-stone-700">Subtotal</span>
+            <span id="cart-subtotal" class="font-semibold text-stone-900 num">Rp0</span>
+          </div>
+          <div>
+            <label for="discount-input" class="block text-xs font-semibold text-stone-700 mb-1.5">Diskon (Rupiah)</label>
+            <input id="discount-input" name="diskon" type="number" min="0" value="0" class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900 num">
+          </div>
+          <div class="flex items-center justify-between text-lg font-bold text-stone-900 pt-1">
+            <span>Total Akhir</span>
+            <span id="cart-total" class="num">Rp0</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="payment" class="block text-xs font-semibold text-stone-700 mb-1.5">Jumlah Bayar (Rupiah)</label>
+          <input id="payment" name="jumlah_bayar" type="number" min="0" class="w-full min-h-[44px] px-3 rounded-lg border border-stone-300 bg-white text-sm text-stone-900 num" required placeholder="0">
+          <div class="flex flex-wrap gap-1.5 mt-2" aria-label="Pilihan nominal cepat">
+            <button type="button" class="min-h-[34px] px-2.5 rounded-md border border-stone-300 bg-stone-100 hover:bg-teal-50 hover:border-teal-700 text-xs font-semibold text-stone-800" data-cash-preset="exact">Uang Pas</button>
+            <button type="button" class="min-h-[34px] px-2.5 rounded-md border border-stone-300 bg-stone-100 hover:bg-teal-50 hover:border-teal-700 text-xs font-semibold text-stone-800" data-cash-preset="20000">Rp20.000</button>
+            <button type="button" class="min-h-[34px] px-2.5 rounded-md border border-stone-300 bg-stone-100 hover:bg-teal-50 hover:border-teal-700 text-xs font-semibold text-stone-800" data-cash-preset="50000">Rp50.000</button>
+            <button type="button" class="min-h-[34px] px-2.5 rounded-md border border-stone-300 bg-stone-100 hover:bg-teal-50 hover:border-teal-700 text-xs font-semibold text-stone-800" data-cash-preset="100000">Rp100.000</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm mb-4">
+          <span class="text-stone-600">Kembalian</span>
+          <strong id="cart-change" class="text-base font-bold num">Rp0</strong>
+        </div>
+
+        <button id="checkout-submit" type="submit" class="w-full min-h-[46px] px-4 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:bg-stone-200 disabled:text-stone-500 text-white text-sm font-semibold transition-colors" disabled>Simpan Transaksi</button>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}

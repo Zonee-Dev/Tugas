@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold tracking-tight text-stone-900">Riwayat Transaksi</h1>
+  <div class="flex items-center gap-2 no-print">
+    <button type="button" onclick="window.print()" class="inline-flex items-center min-h-[44px] px-4 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-sm font-semibold text-stone-800">Cetak Laporan</button>
+    <a href="{{ url_for('export_excel', kode=code, mulai=start, sampai=end, status=status) }}" class="inline-flex items-center min-h-[44px] px-4 rounded-lg bg-teal-700 hover:bg-teal-800 text-sm font-semibold text-white">Export Excel</a>
+  </div>
+</div>
+
+<section class="no-print rounded-xl border border-stone-200 bg-white shadow-sm p-5 mb-6" aria-label="Filter Transaksi">
+  <form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end" method="get" action="{{ url_for('transaksi') }}">
+    <div class="lg:col-span-4">
+      <label for="trx-kode" class="block text-xs font-semibold text-stone-700 mb-1">Kode Transaksi</label>
+      <input id="trx-kode" name="kode" value="{{ code }}" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm mono" placeholder="TRX-2026...">
+    </div>
+    <div class="lg:col-span-2">
+      <label for="trx-mulai" class="block text-xs font-semibold text-stone-700 mb-1">Dari Tanggal</label>
+      <input id="trx-mulai" type="date" name="mulai" value="{{ start }}" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+    </div>
+    <div class="lg:col-span-2">
+      <label for="trx-sampai" class="block text-xs font-semibold text-stone-700 mb-1">Sampai Tanggal</label>
+      <input id="trx-sampai" type="date" name="sampai" value="{{ end }}" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+    </div>
+    <div class="lg:col-span-2">
+      <label for="trx-status" class="block text-xs font-semibold text-stone-700 mb-1">Status</label>
+      <select id="trx-status" name="status" class="w-full min-h-[42px] px-3 rounded-lg border border-stone-300 bg-white text-sm">
+        <option value="">Semua status</option>
+        <option value="SELESAI" {% if status == 'SELESAI' %}selected{% endif %}>Selesai</option>
+        <option value="DIBATALKAN" {% if status == 'DIBATALKAN' %}selected{% endif %}>Dibatalkan</option>
+      </select>
+    </div>
+    <div class="lg:col-span-2">
+      <button type="submit" class="w-full min-h-[42px] px-4 rounded-lg bg-stone-900 hover:bg-stone-800 text-sm font-semibold text-white">Filter</button>
+    </div>
+  </form>
+</section>
+
+<section class="rounded-xl border border-stone-200 bg-white shadow-sm" aria-label="Tabel Riwayat Transaksi">
+  {% if transactions %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-stone-100/80 text-xs font-semibold text-stone-600 border-b border-stone-200">
+            <th class="py-3 px-5">Kode Transaksi</th>
+            <th class="py-3 px-4">Tanggal</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-4 text-right">Diskon</th>
+            <th class="py-3 px-4 text-right">Total</th>
+            <th class="py-3 px-4 text-right">Bayar</th>
+            <th class="py-3 px-4 text-right">Kembalian</th>
+            <th class="py-3 px-5 text-right no-print">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200 text-sm">
+          {% for t in transactions %}
+            <tr class="hover:bg-stone-50">
+              <td class="py-3 px-5 mono font-semibold text-stone-900">{{ t.kode_transaksi }}</td>
+              <td class="py-3 px-4 text-stone-700 whitespace-nowrap">{{ t.tanggal_transaksi }}</td>
+              <td class="py-3 px-4">
+                {% if t.status == 'DIBATALKAN' %}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-800 border border-red-200">DIBATALKAN</span>
+                {% else %}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">SELESAI</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-right num text-stone-700">{{ t.diskon|rupiah }}</td>
+              <td class="py-3 px-4 text-right font-semibold text-stone-900 num">{{ t.total_harga|rupiah }}</td>
+              <td class="py-3 px-4 text-right num text-stone-700">{{ t.jumlah_bayar|rupiah }}</td>
+              <td class="py-3 px-4 text-right num text-stone-700">{{ t.kembalian|rupiah }}</td>
+              <td class="py-3 px-5 text-right no-print">
+                <a href="{{ url_for('transaksi_detail', transaction_id=t.id) }}" class="inline-flex items-center min-h-[34px] px-3 rounded-md border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-800">Detail</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-8 text-center text-sm text-stone-600">
+      <p class="mb-3">Belum ada transaksi yang tercatat.</p>
+      <a href="{{ url_for('kasir') }}" class="inline-flex items-center min-h-[44px] px-4 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800">Buka Kasir</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
